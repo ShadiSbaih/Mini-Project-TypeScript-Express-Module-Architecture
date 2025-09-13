@@ -8,6 +8,7 @@ import { removeFields } from "../../shared/utils/object.methods"
 
 
 export class AuthService {
+  
   async register(data: RegisterDTO): Promise<AuthResponse> {
     // Check if user already exists
     const existingUser = userRepository.findByEmail(data.email);

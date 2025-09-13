@@ -30,7 +30,7 @@ export const authenticate = async (
 
     // Verify user still exists
     const user = userRepository.findById(decoded.userId);
-    
+
     if (!user) {
       throw new UnauthorizedError('User no longer exists');
     }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-
+//schema for creating a course
 export const CreateCourseSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters long"),
   description: z

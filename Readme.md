@@ -685,8 +685,87 @@ On server startup, a default admin user is created:
 - `npm run dev` - Start development server
 - `npm run build` - Build for production
 - `npm start` - Start production server
+- `npm test` - Run test suite
+- `npm run test:watch` - Run tests in watch mode
+- `npm run test:coverage` - Run tests with coverage report
 - `npm run lint` - Run ESLint
 - `npm run type-check` - Run TypeScript type checking
+
+## 🧪 Testing
+
+This project includes comprehensive automated tests for the Course module using Jest and Supertest.
+
+### Test Structure
+
+```
+src/
+├── __tests__/
+│   ├── helpers/
+│   │   ├── app.helper.ts       # Supertest app setup
+│   │   ├── auth.helper.ts      # JWT token generation
+│   │   └── fake-data.helper.ts # Test data generators
+│   ├── setup.ts                # Global test setup
+│   └── courses.test.ts         # Course module tests
+└── jest.config.js              # Jest configuration
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+npm test
+
+# Run tests in watch mode (automatically re-run on file changes)
+npm run test:watch
+
+# Run tests with coverage report
+npm run test:coverage
+```
+
+### Test Coverage
+
+The test suite covers the following scenarios for the Course module:
+
+#### POST /courses
+- ✅ **Success**: COACH/ADMIN can create courses with valid data
+- ❌ **Forbidden**: STUDENT cannot create courses
+- ❌ **Validation**: Missing/invalid fields return 400 errors
+
+#### GET /courses
+- ✅ **Public Access**: Returns list of all courses
+- ✅ **Proper Structure**: Courses have required fields
+
+#### GET /courses/:id
+- ✅ **Success**: Returns course details for valid ID
+- ❌ **Not Found**: Returns 404 for invalid/non-existent ID
+
+#### PUT /courses/:id
+- ✅ **Success**: Course creator can update their course
+- ✅ **Admin Access**: ADMIN can update any course
+- ❌ **Forbidden**: STUDENT cannot update courses
+- ❌ **Not Owner**: COACH cannot update other COACH's courses
+
+#### DELETE /courses/:id
+- ✅ **Success**: Course creator can delete their course
+- ✅ **Admin Access**: ADMIN can delete any course
+- ❌ **Forbidden**: Similar restrictions as update
+
+### Test Features
+
+- **Dynamic Test Data**: Uses custom generators for realistic test data
+- **JWT Authentication**: Tests include proper token-based authentication
+- **Role-Based Testing**: Validates different user roles (ADMIN, COACH, STUDENT)
+- **Validation Testing**: Ensures Zod schema validation works correctly
+- **Integration Tests**: Complete CRUD workflow testing
+- **Error Handling**: Tests for proper error responses and status codes
+
+### Test Environment
+
+Tests run in an isolated environment with:
+- Separate test configuration
+- In-memory data storage (no persistence between tests)
+- Mocked JWT tokens for different user roles
+- Proper cleanup between test cases
 
 ## 🔍 Error Codes
 
