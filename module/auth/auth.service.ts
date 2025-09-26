@@ -11,7 +11,7 @@ export class AuthService {
   
   async register(data: RegisterDTO): Promise<AuthResponse> {
     // Check if user already exists
-    const existingUser = userRepository.findByEmail(data.email);
+    const existingUser = await userRepository.findByEmail(data.email);
     if (existingUser) {
       throw new ConflictError('User with this email already exists');
     }
@@ -20,7 +20,7 @@ export class AuthService {
     const hashedPassword = await hashPassword(data.password);
 
     // Create user with STUDENT role by default
-    const user = userRepository.create({
+    const user = await userRepository.create({
       name: data.name,
       email: data.email,
       password: hashedPassword,
@@ -45,7 +45,7 @@ export class AuthService {
 
   async login(data: LoginDTO): Promise<AuthResponse> {
     // Find user by email
-    const user = userRepository.findByEmail(data.email);
+    const user = await userRepository.findByEmail(data.email);
     if (!user) {
       throw new UnauthorizedError('Invalid email or password');
     }

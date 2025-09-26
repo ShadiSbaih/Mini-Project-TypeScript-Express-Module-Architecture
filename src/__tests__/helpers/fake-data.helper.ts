@@ -137,3 +137,65 @@ export const seedData = {
     },
   ],
 };
+
+/**
+ * Database-aware test data creation functions
+ */
+import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../../../shared/utils/password';
+
+const prisma = new PrismaClient();
+
+export async function createTestUsers() {
+  const hashedPassword = await hashPassword('testpassword123');
+  
+  const admin = await prisma.user.create({
+    data: {
+      name: 'Test Admin',
+      email: 'admin@test.com',
+      password: hashedPassword,
+      role: 'ADMIN',
+    },
+  });
+
+  const coach = await prisma.user.create({
+    data: {
+      name: 'Test Coach',
+      email: 'coach@test.com',
+      password: hashedPassword,
+      role: 'COACH',
+    },
+  });
+
+  const student = await prisma.user.create({
+    data: {
+      name: 'Test Student',
+      email: 'student@test.com',
+      password: hashedPassword,
+      role: 'STUDENT',
+    },
+  });
+
+  return { admin, coach, student };
+}
+
+export async function createTestCourses(users: { admin: any; coach: any; student: any }) {
+  const courses = await Promise.all([
+    prisma.course.create({
+      data: {
+        title: 'Test Course 1',
+        description: 'This is a test course created by admin for testing purposes.',
+        creatorId: users.admin.id,
+      },
+    }),
+    prisma.course.create({
+      data: {
+        title: 'Test Course 2',
+        description: 'This is a test course created by coach for testing purposes.',
+        creatorId: users.coach.id,
+      },
+    }),
+  ]);
+
+  return courses;
+}

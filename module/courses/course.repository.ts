@@ -1,26 +1,85 @@
-import { GenericRepository } from '../../shared/repository/generic.repository';
+import { PrismaRepository } from '../../shared/repository/prisma.repository';
+import { prisma } from '../../shared/utils/prisma';
 import { Course } from './course.entity';
 
-export class CourseRepository extends GenericRepository<Course> {
+export class CourseRepository extends PrismaRepository<Course> {
   constructor() {
-    super();
+    super(prisma, 'course');
   }
 
-  // Course-specific methods can be added here
-  findByCreatorId(creatorId: string): Course[] {
-    return this.items.filter((course) => course.creatorId === creatorId);
+  protected getModel() {
+    return this.prisma.course;
   }
 
-  findByTitle(title: string): Course | null {
-    return this.findOneBy((course) => course.title.toLowerCase().includes(title.toLowerCase()));
+  // Course-specific methods
+  async findByCreatorId(creatorId: string): Promise<Course[]> {
+    return await this.findMany({ creatorId });
   }
 
-  searchCourses(searchTerm: string): Course[] {
-    const term = searchTerm.toLowerCase();
-    return this.items.filter((course) => 
-      course.title.toLowerCase().includes(term) || 
-      course.description.toLowerCase().includes(term)
-    );
+  async findByTitle(title: string): Promise<Course | null> {
+    return await this.prisma.course.findFirst({
+      where: {
+        title: {
+          contains: title,
+        },
+      },
+    }) as Course | null;
+  }
+
+  async searchCourses(searchTerm: string): Promise<Course[]> {
+    return await this.prisma.course.findMany({
+      where: {
+        OR: [
+          {
+            title: {
+              contains: searchTerm,
+            },
+          },
+          {
+            description: {
+              contains: searchTerm,
+            },
+          },
+        ],
+      },
+    }) as Course[];
+  }
+
+  // Find course with creator information
+  async findByIdWithCreator(id: string): Promise<Course | null> {
+    return await this.prisma.course.findUnique({
+      where: { id },
+      include: {
+        creator: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+      },
+    }) as Course | null;
+  }
+
+  // Get courses with creator information
+  async findAllWithCreator(): Promise<Course[]> {
+    return await this.prisma.course.findMany({
+      include: {
+        creator: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+      },
+    }) as Course[];
   }
 }
 

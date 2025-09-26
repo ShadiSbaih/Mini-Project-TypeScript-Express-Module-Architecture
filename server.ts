@@ -6,6 +6,7 @@ import path from 'path';
 import { errorHandler, notFoundHandler } from './shared/middlewares/error.middleware';
 import { createDefaultAdmin } from './shared/utils/seed.data';
 import { ensureUploadsDirectory } from './shared/utils/file.utils';
+import { prisma } from './shared/utils/prisma';
 import authRoutes from './module/auth/auth.routes';
 import userRoutes from './module/users/user.routes';
 import courseRoutes from './module/courses/course.routes';
@@ -44,12 +45,39 @@ app.listen(parseInt(PORT), async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   
-  // Ensure uploads directory exists
-  await ensureUploadsDirectory();
-  
-  // Create default admin user
-  createDefaultAdmin();
-  console.log('👤 Default admin user created: admin@no.com / admin123');
+  try {
+    // Test database connection
+    await prisma.$connect();
+    console.log('✅ Database connected successfully');
+    
+    // Ensure uploads directory exists
+    await ensureUploadsDirectory();
+    
+    // Create default admin user
+    await createDefaultAdmin();
+    console.log('👤 Default admin user setup complete: admin@no.com / admin123');
+    
+  } catch (error) {
+    console.error('❌ Error during server startup:', error);
+    console.error('📋 Please check:');
+    console.error('   - MySQL server is running');
+    console.error('   - Database exists');
+    console.error('   - DATABASE_URL is correct in .env file');
+    console.error('   - Run: npx prisma migrate dev');
+  }
+});
+
+// Graceful shutdown
+process.on('SIGINT', async () => {
+  console.log('\n🛑 Shutting down gracefully...');
+  await prisma.$disconnect();
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  console.log('\n🛑 Shutting down gracefully...');
+  await prisma.$disconnect();
+  process.exit(0);
 });
 
 export default app;

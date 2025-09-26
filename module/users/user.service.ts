@@ -9,14 +9,14 @@ class UserService {
   constructor(public repository: UserRepository) {}
 
   async updateProfile(userId: string, data: UpdateProfileDTO): Promise<UserWithoutPassword> {
-    const user = this.repository.findById(userId);
+    const user = await this.repository.findById(userId);
     if (!user) {
       throw new NotFoundError('User not found');
     }
 
     // Check if email is being updated and already exists
     if (data.email && data.email !== user.email) {
-      const existingUser = this.repository.findByEmail(data.email);
+      const existingUser = await this.repository.findByEmail(data.email);
       if (existingUser) {
         throw new ConflictError('Email already in use');
       }
@@ -26,7 +26,7 @@ class UserService {
     if (data.name !== undefined) updateData.name = data.name;
     if (data.email !== undefined) updateData.email = data.email;
 
-    const updatedUser = this.repository.update(userId, updateData);
+    const updatedUser = await this.repository.update(userId, updateData);
     if (!updatedUser) {
       throw new NotFoundError('User not found');
     }
@@ -37,7 +37,7 @@ class UserService {
 
   async createCoach(data: CreateCoachDTO): Promise<UserWithoutPassword> {
     // Check if user already exists
-    const existingUser = this.repository.findByEmail(data.email);
+    const existingUser = await this.repository.findByEmail(data.email);
     if (existingUser) {
       throw new ConflictError('User with this email already exists');
     }
@@ -46,7 +46,7 @@ class UserService {
     const hashedPassword = await hashPassword(data.password);
 
     // Create coach user
-    const user = this.repository.create({
+    const user = await this.repository.create({
       name: data.name,
       email: data.email,
       password: hashedPassword,
@@ -60,7 +60,7 @@ class UserService {
   }
 
  async getUserById(id: string): Promise<UserWithoutPassword | null> {
-    const user = this.repository.findById(id);
+    const user = await this.repository.findById(id);
     if (!user) {
       return null;
     }

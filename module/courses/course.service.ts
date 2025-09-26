@@ -7,7 +7,7 @@ import { deleteUploadedAsset } from '../../shared/utils/file.utils';
 class CourseService {
   constructor(public repository: CourseRepository) {}
 
-  createCourse(creatorId: string, data: CreateCourseDTO, imageFile?: Express.Multer.File): Course {
+  async createCourse(creatorId: string, data: CreateCourseDTO, imageFile?: Express.Multer.File): Promise<Course> {
     const courseData: Omit<Course, 'id' | 'createdAt' | 'updatedAt'> = {
       title: data.title,
       description: data.description,
@@ -19,19 +19,19 @@ class CourseService {
       courseData.image = `/uploads/${imageFile.filename}`;
     }
     
-    return this.repository.create(courseData);
+    return await this.repository.create(courseData);
   }
 
-  getAllCourses(): Course[] {
-    return this.repository.findAll();
+  async getAllCourses(): Promise<Course[]> {
+    return await this.repository.findAll();
   }
 
-  getCourseById(id: string): Course | null {
-    return this.repository.findById(id);
+  async getCourseById(id: string): Promise<Course | null> {
+    return await this.repository.findById(id);
   }
 
-  updateCourse(courseId: string, userId: string, userRole: string, data: UpdateCourseDTO, imageFile?: Express.Multer.File): Course {
-    const course = this.repository.findById(courseId);
+  async updateCourse(courseId: string, userId: string, userRole: string, data: UpdateCourseDTO, imageFile?: Express.Multer.File): Promise<Course> {
+    const course = await this.repository.findById(courseId);
     if (!course) {
       throw new NotFoundError('Course not found');
     }
@@ -46,7 +46,7 @@ class CourseService {
     if (data.description !== undefined) updateData.description = data.description;
     if (imageFile) updateData.image = `/uploads/${imageFile.filename}`;
 
-    const updatedCourse = this.repository.update(courseId, updateData);
+    const updatedCourse = await this.repository.update(courseId, updateData);
     if (!updatedCourse) {
       throw new NotFoundError('Course not found');
     }
@@ -54,8 +54,8 @@ class CourseService {
     return updatedCourse;
   }
 
-  deleteCourse(courseId: string, userId: string, userRole: string): void {
-    const course = this.repository.findById(courseId);
+  async deleteCourse(courseId: string, userId: string, userRole: string): Promise<void> {
+    const course = await this.repository.findById(courseId);
     if (!course) {
       throw new NotFoundError('Course not found');
     }
@@ -71,14 +71,14 @@ class CourseService {
       deleteUploadedAsset(fileName).catch(console.error);
     }
 
-    const deleted = this.repository.deleteById(courseId);
+    const deleted = await this.repository.deleteById(courseId);
     if (!deleted) {
       throw new NotFoundError('Course not found');
     }
   }
 
-  getCoursesByCreator(creatorId: string): Course[] {
-    return this.repository.findByCreatorId(creatorId);
+  async getCoursesByCreator(creatorId: string): Promise<Course[]> {
+    return await this.repository.findByCreatorId(creatorId);
   }
 }
 

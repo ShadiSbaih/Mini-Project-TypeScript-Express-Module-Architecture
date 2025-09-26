@@ -1,5 +1,6 @@
 // Global test setup
 import dotenv from 'dotenv';
+import { TestDatabaseHelper } from './helpers/database.helper';
 
 // Load test environment variables
 dotenv.config({ path: '.env.test' });
@@ -14,3 +15,17 @@ if (!process.env.JWT_SECRET) {
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-key';
 process.env.JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
 process.env.PORT = process.env.PORT || '3001';
+
+// Global test hooks
+beforeAll(async () => {
+  await TestDatabaseHelper.setupDatabase();
+});
+
+afterAll(async () => {
+  await TestDatabaseHelper.teardownDatabase();
+});
+
+// Clear database before each test suite
+beforeEach(async () => {
+  await TestDatabaseHelper.clearDatabase();
+});

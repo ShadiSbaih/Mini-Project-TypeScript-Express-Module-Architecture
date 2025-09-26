@@ -114,3 +114,4 @@ Thumbs.db
 
 # Uplaods
 /uploads
+/src/generated/prisma

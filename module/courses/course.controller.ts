@@ -19,7 +19,7 @@ export class CourseController {
   }
 
   async getAllCourses(req: Request, res: Response): Promise<void> {
-    const courses = courseService.getAllCourses();
+    const courses = await courseService.getAllCourses();
     
     res.status(200).json({
       success: true,
@@ -30,7 +30,7 @@ export class CourseController {
   async getCourseById(req: Request, res: Response): Promise<void> {
     const { id }: CourseParamsDTO = req.params as CourseParamsDTO;
     
-    const course = courseService.getCourseById(id);
+    const course = await courseService.getCourseById(id);
     if (!course) {
       throw new NotFoundError('Course not found');
     }
@@ -48,7 +48,7 @@ export class CourseController {
     const data: UpdateCourseDTO = req.body;
     const imageFile = req.file;
     
-    const updatedCourse = courseService.updateCourse(id, userId, userRole, data, imageFile);
+    const updatedCourse = await courseService.updateCourse(id, userId, userRole, data, imageFile);
     
     res.status(200).json({
       success: true,
@@ -62,7 +62,7 @@ export class CourseController {
     const userId = req.user!.id;
     const userRole = req.user!.role;
     
-    courseService.deleteCourse(id, userId, userRole);
+    await courseService.deleteCourse(id, userId, userRole);
     
     res.status(200).json({
       success: true,

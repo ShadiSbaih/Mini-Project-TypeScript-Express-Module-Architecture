@@ -7,7 +7,7 @@ export class UserController {
   async getProfile(req: Request, res: Response): Promise<void> {
     const userId = req.user!.id;
     
-    const user = userService.getUserById(userId);
+    const user = await userService.getUserById(userId);
     if (!user) {
       throw new NotFoundError('User not found');
     }
